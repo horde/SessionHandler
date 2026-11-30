@@ -13,7 +13,10 @@
  * @license  http://www.horde.org/licenses/lgpl21 LGPL 2.1
  * @package  SessionHandler
  */
-class Horde_SessionHandler implements SessionHandlerInterface
+class Horde_SessionHandler implements
+    SessionHandlerInterface,
+    SessionIdInterface,
+    SessionUpdateTimestampHandlerInterface
 {
     /**
      * The session data.
@@ -251,6 +254,43 @@ class Horde_SessionHandler implements SessionHandlerInterface
     public function gc($maxlifetime = 300): int|false
     {
         return $this->_storage->gc($maxlifetime);
+    }
+
+    /**
+     * Creates a new session identifier. Called internally by PHP.
+     *
+     * @return string  The new session identifier.
+     */
+    public function create_sid(): string
+    {
+        return session_create_id();
+    }
+
+    /**
+     * @internal Validates a session identifier. Any
+     * identifier is accepted
+     *
+     * @param string $id  The session identifier.
+     *
+     * @return boolean  True.
+     */
+    public function validateId(string $id): bool
+    {
+        return true;
+    }
+
+    /**
+     * @internal Called internally by PHP instead of write() when the session data did
+     * not change.
+     *
+     * @param string $id            The session identifier.
+     * @param string $session_data  The session data.
+     *
+     * @return boolean  True on success, false otherwise.
+     */
+    public function updateTimestamp(string $id, string $session_data): bool
+    {
+        return $this->write($id, $session_data);
     }
 
     /**
